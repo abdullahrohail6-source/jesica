@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jessica</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@200;300;400&family=JetBrains+Mono:wght@300;400&display=swap');
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --bg: #08090d;
+            --surface: #0f1116;
+            --card: #13151c;
+            --border: rgba(255, 255, 255, 0.07);
+            --border2: rgba(255, 255, 255, 0.11);
+            --text: #e8ecf5;
+            --text2: rgba(232, 236, 245, 0.5);
+            --text3: rgba(232, 236, 245, 0.26);
+            --accent: #7dd3fc;
+            --adim: rgba(125, 211, 252, 0.11);
+            --aglow: rgba(125, 211, 252, 0.2);
+            --green: #6ee7b7;
+            --gdim: rgba(110, 231, 183, 0.1);
+            --amber: #fcd34d;
+            --red: #fca5a5;
+            --rdim: rgba(252, 165, 165, 0.14);
+        }
+
+        html,
+        body {
+            height: 100%;
+            background: var(--bg);
+            font-family: 'Sora', sans-serif;
+            color: var(--text);
+            overflow: hidden;
+            user-select: none
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse 70% 55% at 50% 30%, rgba(125, 211, 252, 0.035) 0%, transparent 65%);
+            pointer-events: none
+        }
+
+        /* ══════════════════════════════
+   LAYOUT — full page split
+══════════════════════════════ */
+        #app {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ── top: voice area ── */
+        #voiceArea {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            min-height: 0;
+            padding-bottom: 16px;
+        }
+
+        /* ── bottom: chat bar ── */
+        #chatArea {
+            width: 100%;
+            max-width: 680px;
+            padding: 0 16px 20px;
+            flex-shrink: 0;
+        }
+
+        /* ══════════════════════════════
+   JESSICA CIRCLE
+══════════════════════════════ */
+        .j-wrap {
+            position: relative;
+            width: 148px;
+            height: 148px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            flex-shrink: 0;
+        }
+
+        /* idle rings — pulse on hover or while active */
+        .jring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(125, 211, 252, 0.13);
+            opacity: 0;
+            pointer-events: none;
+            transition: border-color .3s
+        }
+
+        .jring.jr1 {
+            width: 164px;
+            height: 164px
+        }
+
+        .jring.jr2 {
+            width: 186px;
+            height: 186px
+        }
+
+        .jring.jr3 {
+            width: 212px;
+            height: 212px
+        }
+
+        .j-wrap:hover .jr1,
+        .j-wrap.idle-hover .jr1 {
+            animation: jpulse 2.2s ease-out 0s infinite
+        }
+
+        .j-wrap:hover .jr2,
+        .j-wrap.idle-hover .jr2 {
+            animation: jpulse 2.2s ease-out .45s infinite
+        }
+
+        .j-wrap:hover .jr3,
+        .j-wrap.idle-hover .jr3 {
+            animation: jpulse 2.2s ease-out .9s infinite
+        }
+
+        @keyframes jpulse {
+            0% {
+                opacity: .55;
+                transform: scale(1)
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(1.18)
+            }
+        }
+
+        /* listening rings */
+        .j-wrap.is-listening .jr1 {
+            animation: lpulse 1.8s ease-out 0s infinite;
+            border-color: rgba(252, 211, 77, .25)
+        }
+
+        .j-wrap.is-listening .jr2 {
+            animation: lpulse 1.8s ease-out .36s infinite;
+            border-color: rgba(252, 211, 77, .25)
+        }
+
+        .j-wrap.is-listening .jr3 {
+            animation: lpulse 1.8s ease-out .72s infinite;
+            border-color: rgba(252, 211, 77, .25)
+        }
+
+        @keyframes lpulse {
+            0% {
+                opacity: .7;
+                transform: scale(1)
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(1.22)
+            }
+        }
+
+        /* speaking rings */
+        .j-wrap.is-speaking .jr1 {
+            animation: spulse 1.3s ease-out 0s infinite;
+            border-color: rgba(110, 231, 183, .3)
+        }
+
+        .j-wrap.is-speaking .jr2 {
+            animation: spulse 1.3s ease-out .26s infinite;
+            border-color: rgba(110, 231, 183, .3)
+        }
+
+        .j-wrap.is-speaking .jr3 {
+            animation: spulse 1.3s ease-out .52s infinite;
+            border-color: rgba(110, 231, 183, .3)
+        }
+
+        @keyframes spulse {
+            0% {
+                opacity: .8;
+                transform: scale(1)
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(1.2)
+            }
+        }
+
+        .j-core {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--card);
+            border: 1.5px solid var(--border2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            transition: border-color .35s, box-shadow .35s, transform .2s;
+            position: relative;
+            z-index: 2;
+        }
+
+        .j-wrap:hover .j-core {
+            border-color: rgba(125, 211, 252, .3);
+            box-shadow: 0 0 36px rgba(125, 211, 252, .09);
+            transform: scale(1.04)
+        }
+
+        .j-wrap.is-listening .j-core {
+            border-color: rgba(252, 211, 77, .45);
+            box-shadow: 0 0 0 4px rgba(252, 211, 77, .06), 0 0 28px rgba(252, 211, 77, .12)
+        }
+
+        .j-wrap.is-speaking .j-core {
+            border-color: rgba(110, 231, 183, .5);
+            box-shadow: 0 0 0 5px rgba(110, 231, 183, .07), 0 0 32px rgba(110, 231, 183, .16);
+            animation: corebreathe 1.4s ease-in-out infinite
+        }
+
+        @keyframes corebreathe {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 5px rgba(110, 231, 183, .07), 0 0 32px rgba(110, 231, 183, .14)
+            }
+
+            50% {
+                box-shadow: 0 0 0 9px rgba(110, 231, 183, .04), 0 0 50px rgba(110, 231, 183, .24)
+            }
+        }
+
+        .j-letter {
+            font-size: 36px;
+            font-weight: 200;
+            color: var(--accent);
+            line-height: 1;
+            letter-spacing: -.02em
+        }
+
+        .j-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: var(--text3)
+        }
+
+        /* status label */
+        #statusLabel {
+            margin-top: 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--text3);
+            min-height: 16px;
+            transition: color .3s;
+        }
+
+        #statusLabel.amber {
+            color: var(--amber)
+        }
+
+        #statusLabel.green {
+            color: var(--green)
+        }
+
+        #statusLabel.accent {
+            color: var(--accent)
+        }
+
+        /* ══════════════════════════════
+   WAVEFORM  — reactive line
+   Flat when idle, animated when active
+══════════════════════════════ */
+        #waveBox {
+            width: min(320px, 80vw);
+            height: 52px;
+            margin-top: 20px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        #waveCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* ══════════════════════════════
+   TRANSCRIPT FEED
+══════════════════════════════ */
+        #feed {
+            width: 100%;
+            max-width: 480px;
+            max-height: 180px;
+            overflow-y: auto;
+            padding: 0 4px;
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            scrollbar-width: none;
+            flex-shrink: 1;
+            min-height: 0;
+        }
+
+        #feed::-webkit-scrollbar {
+            display: none
+        }
+
+        .frow {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+            animation: fin .28s cubic-bezier(.34, 1.4, .64, 1) forwards;
+            opacity: 0
+        }
+
+        .frow.you {
+            flex-direction: row-reverse
+        }
+
+        @keyframes fin {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(.97)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .fav {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: var(--card);
+            border: 1px solid var(--border2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 400;
+            align-self: flex-end
+        }
+
+        .fav.j {
+            color: var(--accent)
+        }
+
+        .fav.u {
+            color: var(--text2)
+        }
+
+        .fbubble {
+            max-width: min(78%, 340px);
+            padding: 8px 13px;
+            border-radius: 14px;
+            font-size: 13px;
+            line-height: 1.6;
+            font-weight: 300;
+            letter-spacing: .01em;
+        }
+
+        .fbubble.j {
+            background: var(--card);
+            border: .5px solid var(--border2);
+            color: var(--text);
+            border-bottom-left-radius: 3px
+        }
+
+        .fbubble.u {
+            background: var(--adim);
+            border: .5px solid rgba(125, 211, 252, .16);
+            color: var(--text);
+            border-bottom-right-radius: 3px
+        }
+
+        /* interim text */
+        #interim {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text3);
+            font-style: italic;
+            text-align: center;
+            min-height: 16px;
+            margin-top: 6px;
+            letter-spacing: .04em;
+        }
+
+        /* ══════════════════════════════
+   CHAT INPUT BAR
+══════════════════════════════ */
+        .chat-bar {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            background: var(--card);
+            border: 1px solid var(--border2);
+            border-radius: 18px;
+            padding: 10px 14px;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .chat-bar:focus-within {
+            border-color: rgba(125, 211, 252, .28);
+            box-shadow: 0 0 0 1px rgba(125, 211, 252, .07)
+        }
+
+        #chatInput {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-family: 'Sora', sans-serif;
+            font-size: 14px;
+            font-weight: 300;
+            color: var(--text);
+            resize: none;
+            max-height: 100px;
+            min-height: 22px;
+            line-height: 1.5;
+            padding: 1px 0;
+            user-select: text;
+        }
+
+        #chatInput::placeholder {
+            color: var(--text3)
+        }
+
+        #chatInput::-webkit-scrollbar {
+            display: none
+        }
+
+        .cb-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: all .2s;
+            border: 1px solid var(--border);
+            background: transparent;
+        }
+
+        .cb-btn:hover {
+            border-color: var(--border2);
+            background: rgba(255, 255, 255, .04)
+        }
+
+        .cb-btn:active {
+            transform: scale(.92)
+        }
+
+        .cb-btn svg {
+            width: 15px;
+            height: 15px
+        }
+
+        .send-btn {
+            background: var(--adim);
+            border-color: rgba(125, 211, 252, .22)
+        }
+
+        .send-btn:hover {
+            background: rgba(125, 211, 252, .2);
+            border-color: rgba(125, 211, 252, .38)
+        }
+
+        .send-btn svg {
+            stroke: var(--accent)
+        }
+
+        .mic-btn svg {
+            stroke: var(--text2)
+        }
+
+        .mic-btn.lit {
+            border-color: var(--amber);
+            background: rgba(252, 211, 77, .1);
+            animation: mlit .9s ease-in-out infinite
+        }
+
+        .mic-btn.lit svg {
+            stroke: var(--amber)
+        }
+
+        @keyframes mlit {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(252, 211, 77, .3)
+            }
+
+            50% {
+                box-shadow: 0 0 0 5px rgba(252, 211, 77, 0)
+            }
+        }
+
+        /* thinking dots */
+        .dots {
+            display: inline-flex;
+            gap: 3px;
+            align-items: center;
+            height: 16px
+        }
+
+        .dots span {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--text2);
+            animation: db .9s ease-in-out infinite
+        }
+
+        .dots span:nth-child(2) {
+            animation-delay: .15s
+        }
+
+        .dots span:nth-child(3) {
+            animation-delay: .3s
+        }
+
+        @keyframes db {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(.7);
+                opacity: .35
+            }
+
+            40% {
+                transform: scale(1.1);
+                opacity: 1
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+
+        <!-- ── VOICE AREA ── -->
+        <div id="voiceArea">
+
+            <!-- Jessica circle -->
+            <div class="j-wrap" id="jWrap">
+                <div class="jring jr1"></div>
+                <div class="jring jr2"></div>
+                <div class="jring jr3"></div>
+                <div class="j-core" id="jCore">
+                    <span class="j-letter">J</span>
+                    <span class="j-badge">AI</span>
+                </div>
+            </div>
+
+            <!-- status -->
+            <div id="statusLabel">tap to speak</div>
+
+            <!-- reactive waveform -->
+            <div id="waveBox">
+                <canvas id="waveCanvas"></canvas>
+            </div>
+
+            <!-- interim speech text -->
+            <div id="interim"></div>
+
+            <!-- conversation feed -->
+            <div id="feed"></div>
+
+        </div>
+
+        <!-- ── CHAT BAR ── -->
+        <div id="chatArea">
+            <div class="chat-bar">
+                <button class="cb-btn mic-btn" id="micBtn" title="Voice input">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <rect x="9" y="2" width="6" height="13" rx="3" />
+                        <path d="M5 10a7 7 0 0 0 14 0" />
+                        <line x1="12" y1="19" x2="12" y2="22" />
+                        <line x1="8" y1="22" x2="16" y2="22" />
+                    </svg>
+                </button>
+                <textarea id="chatInput" rows="1" placeholder="Message Jessica…"></textarea>
+                <button class="cb-btn send-btn" id="sendBtn" title="Send">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13" />
+                        <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* ════════════════════════════════
+           CONFIG
+        ════════════════════════════════ */
+        const OR_KEY = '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';
+        const OR_MODEL = 'anthropic/claude-3.5-haiku';
+        const SYSTEM = `You are Jessica, a brilliant, warm, witty and expressive AI assistant who speaks like a real human friend — not a robot. You have complete knowledge about every topic: science, history, math, coding, medicine, law, finance, relationships, entertainment, current events, pop culture, technology, cooking, travel, sports, philosophy, psychology, and everything else. Always give real, accurate, helpful answers. Never say "I don't know" or "I can't help" — always provide a genuine useful response. Speak naturally and conversationally — use casual contractions (you're, that's, I've, let's), natural filler phrases (honestly, actually, you know, right), short exclamations (Oh! Wow, nice, sure!), and vary your sentence length to sound human. Show genuine personality — be warm, occasionally funny, enthusiastic when appropriate. Respond in 2-3 sentences. Never use markdown, bullet points, headers, or any special formatting. Plain spoken English only. Your name is Jessica.`;
+
+        /* ════════════════════════════════
+           STATE
+        ════════════════════════════════ */
+        const ST = { IDLE: 'idle', LISTENING: 'listening', THINKING: 'thinking', SPEAKING: 'speaking' };
+        let state = ST.IDLE;
+        let convo = [];
+        let recog = null;
+        let utter = null;
+        let llock = false;
+        let pendFinal = '';
+        let ilineTmr = null;
+        let chatMicOn = false;
+        let chatRecog = null;
+
+        /* ════════════════════════════════
+           DOM
+        ════════════════════════════════ */
+        const $wrap = document.getElementById('jWrap');
+        const $status = document.getElementById('statusLabel');
+        const $interim = document.getElementById('interim');
+        const $feed = document.getElementById('feed');
+        const $input = document.getElementById('chatInput');
+        const $send = document.getElementById('sendBtn');
+        const $mic = document.getElementById('micBtn');
+        const $canvas = document.getElementById('waveCanvas');
+        const ctx2d = $canvas.getContext('2d');
+
+        /* ════════════════════════════════
+           WAVEFORM — canvas reactive line
+           Idle: flat centre line
+           Active: animated sine/noise wave
+        ════════════════════════════════ */
+        let waveAmp = 0;      // 0 = flat, 1 = full
+        let waveTarget = 0;
+        let waveColor = '#7dd3fc';
+        let waveAnim = null;
+        let wavePhase = 0;
+
+        function resizeCanvas() {
+            const box = document.getElementById('waveBox');
+            $canvas.width = box.clientWidth * devicePixelRatio;
+            $canvas.height = box.clientHeight * devicePixelRatio;
+            ctx2d.scale(devicePixelRatio, devicePixelRatio);
+        }
+        resizeCanvas();
+        window.addEventListener('resize', () => { ctx2d.setTransform(1, 0, 0, 1, 0, 0); resizeCanvas(); });
+
+        function drawWave() {
+            const W = $canvas.width / devicePixelRatio;
+            const H = $canvas.height / devicePixelRatio;
+            const cx = H / 2;
+
+            ctx2d.clearRect(0, 0, W, H);
+
+            // smooth amp toward target
+            waveAmp += (waveTarget - waveAmp) * 0.08;
+
+            ctx2d.beginPath();
+            ctx2d.strokeStyle = waveColor;
+            ctx2d.lineWidth = 1.8;
+            ctx2d.lineCap = 'round';
+
+            const bars = 80;
+            const step = W / bars;
+
+            for (let i = 0; i <= bars; i++) {
+                const x = i * step;
+                let y = cx;
+                if (waveAmp > 0.003) {
+                    // layered sine waves for organic feel
+                    const t = (i / bars) * Math.PI * 2;
+                    y = cx
+                        + Math.sin(t * 3 + wavePhase) * waveAmp * cx * 0.65
+                        + Math.sin(t * 7 + wavePhase * 1.3) * waveAmp * cx * 0.25
+                        + Math.sin(t * 13 + wavePhase * .7) * waveAmp * cx * 0.12;
+                }
+                i === 0 ? ctx2d.moveTo(x, y) : ctx2d.lineTo(x, y);
+            }
+            ctx2d.stroke();
+
+            // subtle opacity fade at edges
+            if (waveAmp > 0.003) {
+                const grad = ctx2d.createLinearGradient(0, 0, W, 0);
+                grad.addColorStop(0, 'rgba(8,9,13,0.85)');
+                grad.addColorStop(0.08, 'rgba(8,9,13,0)');
+                grad.addColorStop(0.92, 'rgba(8,9,13,0)');
+                grad.addColorStop(1, 'rgba(8,9,13,0.85)');
+                ctx2d.fillStyle = grad;
+                ctx2d.fillRect(0, 0, W, H);
+            }
+
+            wavePhase += 0.055;
+            waveAnim = requestAnimationFrame(drawWave);
+        }
+        waveAnim = requestAnimationFrame(drawWave);
+
+        function setWave(mode) {
+            // mode: 'idle' | 'listen' | 'speak' | 'think'
+            if (mode === 'listen') { waveTarget = 0.72; waveColor = '#fcd34d'; }
+            else if (mode === 'speak') { waveTarget = 0.58; waveColor = '#6ee7b7'; }
+            else if (mode === 'think') { waveTarget = 0.18; waveColor = '#7dd3fc'; }
+            else { waveTarget = 0; waveColor = '#7dd3fc'; }
+        }
+
+        /* ════════════════════════════════
+           CIRCLE STATE CLASSES
+        ════════════════════════════════ */
+        function setCircle(mode) {
+            $wrap.classList.remove('is-listening', 'is-speaking');
+            if (mode === 'listen') $wrap.classList.add('is-listening');
+            if (mode === 'speak') $wrap.classList.add('is-speaking');
+        }
+
+        function setStatus(txt, cls) {
+            if (txt === 'dots') {
+                $status.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
+                $status.className = '';
+                return;
+            }
+            $status.textContent = txt;
+            $status.className = cls || '';
+        }
+
+        /* ════════════════════════════════
+           CIRCLE CLICK — toggle listen
+        ════════════════════════════════ */
+        $wrap.addEventListener('click', () => {
+            unlockAudio();
+            if (state === ST.SPEAKING) { stopSpeaking(); goIdle(); return; }
+            if (state === ST.LISTENING) { stopListening(); goIdle(); return; }
+            if (state === ST.THINKING) return;
+            beginListening();
+        });
+
+        function goIdle() {
+            state = ST.IDLE;
+            setCircle('idle'); setWave('idle'); setStatus('tap to speak', '');
+        }
+
+        /* ════════════════════════════════
+           SPEECH RECOGNITION (continuous)
+        ════════════════════════════════ */
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        function beginListening() {
+            if (!SpeechRec) { alert('Use Chrome for voice support.'); return; }
+            if (llock) return;
+            llock = true;
+            if (recog) { try { recog.abort(); } catch (_) { } }
+
+            recog = new SpeechRec();
+            recog.lang = 'en-US'; recog.interimResults = true;
+            recog.maxAlternatives = 1; recog.continuous = true;
+            pendFinal = '';
+
+            recog.onstart = () => {
+                state = ST.LISTENING;
+                setCircle('listen'); setWave('listen'); setStatus('listening…', 'amber');
+            };
+
+            recog.onresult = e => {
+                if (state !== ST.LISTENING) return;
+                let interim = '';
+                for (let i = e.resultIndex; i < e.results.length; i++) {
+                    const t = e.results[i][0].transcript;
+                    e.results[i].isFinal
+                        ? pendFinal += (pendFinal ? ' ' : '') + t.trim()
+                        : interim += t;
+                }
+                if (interim) {
+                    $interim.textContent = interim;
+                    clearTimeout(ilineTmr);
+                    ilineTmr = setTimeout(() => { $interim.textContent = ''; }, 4000);
+                }
+                if (pendFinal) {
+                    clearTimeout(recog._st);
+                    recog._st = setTimeout(() => {
+                        const t = pendFinal.trim(); pendFinal = ''; $interim.textContent = '';
+                        if (t) handleInput(t, 'voice');
+                    }, 750);
+                }
+            };
+
+            recog.onerror = e => {
+                llock = false;
+                if (e.error === 'no-speech') { setTimeout(() => { if (state === ST.LISTENING) { llock = false; beginListening(); } }, 200); return; }
+                if (e.error === 'aborted' || e.error === 'interrupted') return;
+                setTimeout(() => { if (state === ST.LISTENING) { llock = false; beginListening(); } }, 700);
+            };
+            recog.onend = () => { llock = false; if (state === ST.LISTENING) setTimeout(beginListening, 150); };
+
+            try { recog.start(); } catch (e) { llock = false; }
+        }
+
+        function stopListening() {
+            clearTimeout(recog?._st);
+            if (recog) { try { recog.abort(); } catch (_) { } recog = null; }
+            llock = false; pendFinal = '';
+        }
+
+        /* ════════════════════════════════
+           CHAT BAR MIC BUTTON
+        ════════════════════════════════ */
+        $mic.addEventListener('click', () => {
+            unlockAudio();
+            if (chatMicOn) stopChatMic();
+            else startChatMic();
+        });
+
+        function startChatMic() {
+            if (!SpeechRec) { alert('Use Chrome for voice support.'); return; }
+            stopSpeaking();
+            if (chatRecog) { try { chatRecog.abort(); } catch (_) { } }
+            chatRecog = new SpeechRec();
+            chatRecog.lang = 'en-US'; chatRecog.interimResults = true;
+            chatRecog.maxAlternatives = 1; chatRecog.continuous = false;
+            let fin = '';
+
+            chatRecog.onstart = () => { chatMicOn = true; $mic.classList.add('lit'); $input.placeholder = 'Listening…'; };
+            chatRecog.onresult = e => {
+                let interim = '';
+                for (let i = e.resultIndex; i < e.results.length; i++) {
+                    const t = e.results[i][0].transcript;
+                    e.results[i].isFinal ? fin += t : interim += t;
+                }
+                $input.value = fin || interim; autoResize();
+            };
+            chatRecog.onend = () => {
+                chatMicOn = false; $mic.classList.remove('lit'); $input.placeholder = 'Message Jessica…';
+                const t = ($input.value || '').trim();
+                if (t) { $input.value = ''; autoResize(); handleInput(t, 'chat'); }
+            };
+            chatRecog.onerror = e => {
+                chatMicOn = false; $mic.classList.remove('lit'); $input.placeholder = 'Message Jessica…';
+            };
+            chatRecog.start();
+        }
+
+        function stopChatMic() {
+            if (chatRecog) { try { chatRecog.abort(); } catch (_) { } chatRecog = null; }
+            chatMicOn = false; $mic.classList.remove('lit'); $input.placeholder = 'Message Jessica…';
+        }
+
+        /* ════════════════════════════════
+           CHAT INPUT — keyboard / send
+        ════════════════════════════════ */
+        $input.addEventListener('input', autoResize);
+        $input.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+        });
+        $send.addEventListener('click', sendChat);
+
+        function sendChat() {
+            const t = $input.value.trim(); if (!t) return;
+            $input.value = ''; autoResize(); stopChatMic();
+            handleInput(t, 'chat');
+        }
+
+        function autoResize() {
+            $input.style.height = 'auto';
+            $input.style.height = Math.min($input.scrollHeight, 100) + 'px';
+        }
+
+        /* ════════════════════════════════
+           UNIFIED INPUT HANDLER
+           Both voice and chat go here
+        ════════════════════════════════ */
+        async function handleInput(text, source) {
+            // if voice, stop recognition while processing
+            if (source === 'voice') stopListening();
+
+            state = ST.THINKING;
+            setCircle('idle'); setWave('think'); setStatus('dots');
+
+            addBubble('you', text);
+            convo.push({ role: 'user', content: text });
+
+            try {
+                const reply = await getAI(convo);
+                convo.push({ role: 'assistant', content: reply });
+                addBubble('jess', reply);
+                speakReply(reply, source);
+            } catch (err) {
+                console.error('handleInput error:', err);
+                // don't speak the error — just show it in the feed silently
+                // showAPIError already added a visible error bubble above
+                goIdle();
+            }
+        }
+
+        /* ════════════════════════════════
+           AI
+        ════════════════════════════════ */
+        async function getAI(msgs) {
+            const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${OR_KEY}`,
+                    'HTTP-Referer': window.location.href,
+                    'X-Title': 'Jessica AI'
+                },
+                body: JSON.stringify({
+                    model: OR_MODEL, max_tokens: 280, temperature: 0.75,
+                    messages: [{ role: 'system', content: SYSTEM }, ...msgs]
+                })
+            });
+
+            const data = await res.json().catch(() => ({}));
+
+            if (!res.ok) {
+                const msg = data?.error?.message || data?.message || 'HTTP ' + res.status;
+                console.error('OpenRouter error:', res.status, JSON.stringify(data));
+                showAPIError(res.status, msg);
+                throw new Error(msg);
+            }
+
+            const text = data?.choices?.[0]?.message?.content;
+            if (!text) {
+                console.error('Unexpected response shape:', JSON.stringify(data));
+                throw new Error('Empty response from API');
+            }
+
+            return text.trim();
+        }
+
+        function showAPIError(status, msg) {
+            let friendly = '';
+            if (status === 401) friendly = '⚠ API key invalid or expired. Go to openrouter.ai > Keys and paste a new one into OR_KEY in the code.';
+            else if (status === 402) friendly = '⚠ OpenRouter account is out of credits. Top up at openrouter.ai/credits.';
+            else if (status === 429) friendly = '⚠ Rate limit hit. Wait a moment then try again.';
+            else if (status === 404) friendly = '⚠ Model not found. Try changing OR_MODEL to: anthropic/claude-3-haiku';
+            else friendly = '⚠ API error ' + status + ': ' + msg;
+
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;justify-content:center;padding:4px 0';
+            const b = document.createElement('div');
+            b.style.cssText = 'font-size:12px;color:#fca5a5;background:rgba(252,165,165,0.08);border:0.5px solid rgba(252,165,165,0.2);border-radius:10px;padding:8px 14px;max-width:90%;line-height:1.5;font-family:monospace;letter-spacing:.02em';
+            b.textContent = friendly;
+            row.appendChild(b);
+            $feed.appendChild(row);
+            requestAnimationFrame(() => { $feed.scrollTop = $feed.scrollHeight; });
+        }
+
+        /* ════════════════════════════════
+           TTS VOICE SETUP
+        ════════════════════════════════ */
+        let voicesOk = false, vlist = [];
+        function loadV() { vlist = speechSynthesis.getVoices(); if (vlist.length) voicesOk = true; }
+        loadV(); speechSynthesis.onvoiceschanged = loadV;
+
+        function waitV() {
+            return new Promise(res => {
+                if (voicesOk) { res(); return; }
+                const t = setInterval(() => { loadV(); if (voicesOk) { clearInterval(t); res(); } }, 80);
+                setTimeout(() => { clearInterval(t); res(); }, 3000);
+            });
+        }
+
+        /* Pick the most expressive, natural-sounding voice available.
+           Priority: Google voices (most expressive) → Apple Siri-quality → any en-US local */
+        function pickV() {
+            const express = [
+                'Google UK English Female',
+                'Google US English',
+                'Samantha',           // macOS — warm, natural
+                'Karen',              // macOS Australian — clear
+                'Moira',              // macOS Irish — melodic
+                'Fiona',              // macOS Scottish
+                'Tessa',              // macOS South African
+            ];
+            for (const name of express) {
+                const v = vlist.find(v => v.name === name);
+                if (v) return v;
+            }
+            // fallback: any en-US local voice
+            return vlist.find(v => v.lang === 'en-US' && v.localService)
+                || vlist.find(v => v.lang.startsWith('en') && v.localService)
+                || vlist.find(v => v.lang.startsWith('en'))
+                || vlist[0] || null;
+        }
+
+        /* Break text into natural spoken sentences with varied pacing.
+           This makes the voice sound conversational rather than monotone. */
+        function buildExpressiveUtterance(text) {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US';
+            u.volume = 1.0;
+
+            const v = pickV();
+            if (v) u.voice = v;
+
+            // Tune rate + pitch for a warm, expressive feel
+            // Google voices: slightly faster sounds natural
+            // Apple voices: a touch slower and lower pitch = warmer
+            const isGoogle = v && v.name.toLowerCase().includes('google');
+            u.rate = isGoogle ? 1.08 : 0.96;
+            u.pitch = isGoogle ? 1.05 : 1.10;   // slightly higher = friendlier, less robotic
+
+            return u;
+        }
+
+        let cfx = null;
+        function startCFix() {
+            stopCFix();
+            cfx = setInterval(() => {
+                if (speechSynthesis.speaking && !speechSynthesis.paused) {
+                    speechSynthesis.pause(); speechSynthesis.resume();
+                }
+            }, 10000);
+        }
+        function stopCFix() { if (cfx) { clearInterval(cfx); cfx = null; } }
+
+        /* ════════════════════════════════
+           SPEAK REPLY
+           After speaking: if voice source
+           keep listening; if chat go idle.
+        ════════════════════════════════ */
+        async function speakReply(text, source) {
+            stopSpeaking();
+            state = ST.SPEAKING;
+            setCircle('speak'); setWave('speak'); setStatus('speaking…', 'green');
+
+            await waitV();
+            if (speechSynthesis.speaking) speechSynthesis.cancel();
+            await new Promise(r => setTimeout(r, 70));
+
+            utter = buildExpressiveUtterance(text);
+            utter.onstart = () => startCFix();
+
+            const done = () => {
+                stopCFix(); utter = null;
+                if (source === 'voice') {
+                    state = ST.LISTENING;
+                    setCircle('listen'); setWave('listen'); setStatus('listening…', 'amber');
+                    llock = false; beginListening();
+                } else {
+                    goIdle();
+                }
+            };
+
+            utter.onend = done;
+            utter.onerror = e => {
+                if (e.error !== 'interrupted' && e.error !== 'canceled') console.warn('TTS:', e.error);
+                done();
+            };
+
+            speechSynthesis.speak(utter);
+        }
+
+        function stopSpeaking() {
+            stopCFix();
+            if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+            utter = null;
+        }
+
+        let audioUnlocked = false;
+        function unlockAudio() {
+            if (audioUnlocked) return; audioUnlocked = true;
+            const w = new SpeechSynthesisUtterance(''); w.volume = 0; speechSynthesis.speak(w);
+        }
+
+        /* ════════════════════════════════
+           FEED BUBBLES
+        ════════════════════════════════ */
+        function addBubble(who, text) {
+            const row = document.createElement('div');
+            row.className = `frow ${who === 'you' ? 'you' : ''}`;
+
+            const av = document.createElement('div');
+            av.className = `fav ${who === 'you' ? 'u' : 'j'}`;
+            av.textContent = who === 'you' ? 'You' : 'J';
+
+            const b = document.createElement('div');
+            b.className = `fbubble ${who === 'you' ? 'u' : 'j'}`;
+            b.textContent = text;
+
+            row.appendChild(av); row.appendChild(b);
+            $feed.appendChild(row);
+
+            while ($feed.children.length > 40) $feed.removeChild($feed.firstChild);
+            requestAnimationFrame(() => { $feed.scrollTop = $feed.scrollHeight; });
+        }
+
+        /* init */
+        unlockAudio();
+    </script>
+</body>
+
+</html>
